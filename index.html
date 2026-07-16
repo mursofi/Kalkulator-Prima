@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Petualangan Bilangan Prima! 🚀</title>
+    <!-- Mengambil font yang bulat dan ramah anak dari Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        /* --- VARIABEL WARNA (MUDAH DIGANTI UNTUK DARK MODE) --- */
+        :root {
+            --bg-color: #e0f7fa;
+            --container-bg: #ffffff;
+            --text-color: #2c3e50;
+            --primary-color: #4fc3f7;
+            --primary-hover: #29b6f6;
+            --accent-color: #fff9c4;
+            --error-bg: #ffebee;
+            --error-text: #c62828;
+            --success-bg: #e8f5e9;
+            --success-text: #2e7d32;
+            --shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+
+        /* --- PENGATURAN TEMA GELAP --- */
+        .dark-mode {
+            --bg-color: #1a1a2e;
+            --container-bg: #16213e;
+            --text-color: #e0e0e0;
+            --primary-color: #0f3460;
+            --primary-hover: #1a4a7a;
+            --accent-color: #e94560;
+            --error-bg: #4a1c1c;
+            --error-text: #ff8a80;
+            --success-bg: #1c4a2e;
+            --success-text: #69f0ae;
+            --shadow: 0 8px 20px rgba(0,0,0,0.4);
+        }
+
+        /* --- DESAIN TAMPILAN (CSS) --- */
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            transition: background-color 0.4s ease, color 0.4s ease;
+        }
+
+        .container {
+            background: var(--container-bg);
+            padding: 2.5rem;
+            border-radius: 25px; /* Sudut lebih membulat */
+            box-shadow: var(--shadow);
+            width: 100%;
+            max-width: 500px;
+            position: relative;
+            transition: background-color 0.4s ease, box-shadow 0.4s ease;
+        }
+
+        /* Tombol Ganti Tema */
+        .theme-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: var(--accent-color);
+            border: none;
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            font-size: 24px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+        .theme-toggle:hover {
+            transform: scale(1.1) rotate(15deg);
+        }
+
+        h2 {
+            text-align: center;
+            color: var(--text-color);
+            margin-bottom: 1.5rem;
+            font-weight: 900;
+            font-size: 1.8rem;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 1.5rem;
+        }
+
+        input {
+            flex: 1;
+            padding: 15px;
+            border: 3px solid #b0bec5;
+            border-radius: 15px;
+            font-size: 18px;
+            font-family: 'Nunito', sans-serif;
+            font-weight: 700;
+            outline: none;
+            background-color: var(--container-bg);
+            color: var(--text-color);
+            transition: border-color 0.3s, background-color 0.4s;
+        }
+
+        input:focus {
+            border-color: var(--primary-hover);
+        }
+
+        button.cek-btn {
+            padding: 15px 25px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-size: 18px;
+            font-weight: 900;
+            font-family: 'Nunito', sans-serif;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.1s;
+        }
+
+        button.cek-btn:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-2px);
+        }
+        button.cek-btn:active {
+            transform: translateY(1px);
+        }
+
+        #hasil {
+            padding: 20px;
+            border-radius: 15px;
+            display: none;
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .error {
+            background-color: var(--error-bg);
+            color: var(--error-text);
+            border: 2px solid var(--error-text);
+        }
+
+        .success {
+            background-color: var(--success-bg);
+            color: var(--success-text);
+            border: 2px solid var(--success-text);
+        }
+
+        .equation {
+            font-size: 1.4rem;
+            font-weight: 900;
+            text-align: center;
+            margin: 15px 0;
+            padding: 15px;
+            background: var(--accent-color);
+            color: var(--text-color);
+            border-radius: 12px;
+            border: 2px dashed var(--text-color);
+        }
+
+        hr {
+            border: 0;
+            border-top: 2px dashed #b0bec5;
+            margin: 20px 0;
+            opacity: 0.5;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Tombol Ganti Tema -->
+        <button class="theme-toggle" id="themeToggle" title="Ganti Tema">🌙</button>
+        
+        <h2>🔢 Petualangan Bilangan Prima!</h2>
+        
+        <div class="input-group">
+            <input type="text" id="inputAngka" placeholder="Ketik angka di sini... (cth: 80)">
+            <button class="cek-btn" onclick="prosesAngka()">Cek! 🚀</button>
+        </div>
+
+        <div id="hasil"></div>
+    </div>
+
+    <script>
+        /* --- LOGIKA PROGRAM (JAVASCRIPT) --- */
+        
+        // 1. Fitur Tema Gelap (Dark Mode)
+        const themeToggle = document.getElementById('themeToggle');
+        const body = document.body;
+
+        // Cek apakah pengguna pernah menyimpan pilihan tema sebelumnya
+        if (localStorage.getItem('tema') === 'gelap') {
+            body.classList.add('dark-mode');
+            themeToggle.textContent = '☀️';
+        }
+
+        themeToggle.addEventListener('click', () => {
+            body.classList.toggle('dark-mode');
+            if (body.classList.contains('dark-mode')) {
+                localStorage.setItem('tema', 'gelap');
+                themeToggle.textContent = '☀️';
+            } else {
+                localStorage.setItem('tema', 'terang');
+                themeToggle.textContent = '🌙';
+            }
+        });
+
+        // 2. Logika Matematika
+        function prosesAngka() {
+            let inputStr = document.getElementById("inputAngka").value.trim();
+            let hasilDiv = document.getElementById("hasil");
+            
+            if (inputStr === "") {
+                tampilkanHasil("Ups! Kotaknya masih kosong nih. Coba masukkan angka dulu, ya! 🧐", true);
+                return;
+            }
+
+            let num = parseFloat(inputStr);
+            let outputHTML = "";
+
+            // Validasi: Apakah ini angka?
+            if (isNaN(num)) {
+                tampilkanHasil("Waduh! Itu bukan angka. Coba masukkan angka saja, ya! (Contoh: 12, 25) 🤔", true);
+                return;
+            }
+
+            // Validasi: Apakah ini bilangan bulat?
+            if (!Number.isInteger(num)) {
+                tampilkanHasil(`Eits, <strong>${num}</strong> punya koma/desimal! <br>Faktorisasi prima itu cuma mainan untuk <strong>angka bulat utuh</strong>, lho! 🔢`, true);
+                return;
+            }
+
+            // BAGIAN 1: CEK BILANGAN PRIMA
+            if (num < 2) {
+                outputHTML += `<p>📌 Hmm, <strong>${num}</strong> terlalu kecil. Bilangan prima itu dimulai dari angka 2 ke atas, ya!</p>`;
+            } else {
+                let adalahPrima = true;
+                for (let i = 2; i <= Math.sqrt(num); i++) {
+                    if (num % i === 0) {
+                        adalahPrima = false;
+                        break;
+                    }
+                }
+                
+                if (adalahPrima) {
+                    outputHTML += `<p>🎉 Yey! <strong>${num}</strong> adalah <strong>Bilangan Prima</strong>! (Hanya bisa dibagi 1 dan dirinya sendiri)</p>`;
+                } else {
+                    outputHTML += `<p>😊 <strong>${num}</strong> <strong>Bukan Bilangan Prima</strong>, karena bisa dibagi angka lain.</p>`;
+                }
+            }
+
+            // BAGIAN 2: FAKTORISASI PRIMA
+            if (num >= 2) {
+                let asli = num;
+                let faktorPrima = [];
+
+                while (num % 2 === 0) {
+                    faktorPrima.push(2);
+                    num = Math.floor(num / 2);
+                }
+
+                let pembagi = 3;
+                while (pembagi * pembagi <= num) {
+                    while (num % pembagi === 0) {
+                        faktorPrima.push(pembagi);
+                        num = Math.floor(num / pembagi);
+                    }
+                    pembagi += 2;
+                }
+
+                if (num > 1) {
+                    faktorPrima.push(num);
+                }
+
+                let hasilJoin = faktorPrima.join(" × "); // Pakai tanda kali yang lebih cantik
+                
+                outputHTML += `<hr>`;
+                outputHTML += `<p>🧩 <strong>Ini rahasia pembentuk angkanya (Faktorisasi Prima):</strong></p>`;
+                outputHTML += `<div class="equation">${asli} = ${hasilJoin}</div>`;
+                outputHTML += `<p>🏆 Total ada <strong>${faktorPrima.length}</strong> faktor prima!</p>`;
+                
+                tampilkanHasil(outputHTML, false);
+            } else {
+                outputHTML += `<hr>`;
+                outputHTML += `<p>⚠️ <strong>${inputStr}</strong> tidak bisa difaktorkan, ya. Syaratnya harus angka 2 atau lebih!</p>`;
+                tampilkanHasil(outputHTML, false);
+            }
+        }
+
+        // Fungsi pembantu untuk menampilkan hasil
+        function tampilkanHasil(pesan, isError) {
+            let hasilDiv = document.getElementById("hasil");
+            hasilDiv.innerHTML = pesan;
+            hasilDiv.style.display = "block";
+            
+            if (isError) {
+                hasilDiv.className = "error";
+            } else {
+                hasilDiv.className = "success";
+            }
+        }
+
+        // Agar bisa menekan tombol "Enter" di keyboard
+        document.getElementById("inputAngka").addEventListener("keypress", function(event) {
+            if (event.key === "Enter") {
+                prosesAngka();
+            }
+        });
+    </script>
+</body>
+</html>
